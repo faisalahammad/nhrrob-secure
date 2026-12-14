@@ -61,4 +61,11 @@ class TotpTest extends TestCase {
 		// The colon of a port must not split the label: uri() turns it into a space.
 		$this->assertStringContainsString( 'issuer=Dev%20%28localhost%208080%29', Totp::uri( self::SECRET, 'a@b.c', Totp::issuer( 'Dev', 'http://localhost:8080' ) ) );
 	}
+
+	public function testAUserChosenNameReplacesTheSiteNameInTheEntry() {
+		$uri = Totp::uri( self::SECRET, 'a@b.c', 'Work phone' );
+		$this->assertSame( 'otpauth://totp/Work%20phone:a%40b.c?secret=' . self::SECRET . '&issuer=Work%20phone', $uri );
+		// A name typed with a colon keeps uri()'s colon rule.
+		$this->assertSame( 'otpauth://totp/My%20Site:a%40b.c?secret=' . self::SECRET . '&issuer=My%20Site', Totp::uri( self::SECRET, 'a@b.c', 'My:Site' ) );
+	}
 }

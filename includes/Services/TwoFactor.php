@@ -177,6 +177,8 @@ class TwoFactor {
 
 		if ( 'app' === $method ) {
 			$secret = Totp::generate_secret();
+			// Also returned, so the setup screen can rebuild the address as the user types a name.
+			$issuer = Totp::issuer( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), home_url() );
 			update_user_meta(
 				$user->ID,
 				self::META_PENDING,
@@ -188,7 +190,8 @@ class TwoFactor {
 			return [
 				'method' => 'app',
 				'secret' => $secret,
-				'uri'    => Totp::uri( $secret, $user->user_email, Totp::issuer( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), home_url() ) ),
+				'issuer' => $issuer,
+				'uri'    => Totp::uri( $secret, $user->user_email, $issuer ),
 			];
 		}
 
