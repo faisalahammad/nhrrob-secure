@@ -95,7 +95,14 @@ class AppPage {
 	 * @return string[]
 	 */
 	public function action_links( $links ) {
-		$links[] = '<a href="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">' . esc_html__( 'Settings', 'nhrrob-secure' ) . '</a>';
+		// menu_page_url() follows the parent the screen was registered under,
+		// so Tools and a shared parent both highlight the right menu item.
+		// It returns '' before admin_menu has run, so fall back to admin.php.
+		$url = menu_page_url( self::SLUG, false );
+		if ( '' === $url ) {
+			$url = admin_url( 'admin.php?page=' . self::SLUG );
+		}
+		$links[] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'nhrrob-secure' ) . '</a>';
 		return $links;
 	}
 
