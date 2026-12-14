@@ -107,13 +107,25 @@ function App() {
 	const [ password, setPassword ] = useState( '' );
 	const [ ask, setAsk ] = useState( '' ); // 'disable' | 'recovery'
 	const [ codes, setCodes ] = useState( null );
+	const [ copyLabel, setCopyLabel ] = useState( '' ); // 'copied' | 'manual'
 	const [ error, setError ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
+	const codesRef = useRef( null );
+	const copyTimerRef = useRef( null );
 
 	useEffect( () => {
 		api( '' )
 			.then( setStatus )
 			.catch( ( e ) => setError( e.message ) );
+	}, [] );
+
+	// Clear the copy-feedback timer when the component unmounts.
+	useEffect( () => {
+		return () => {
+			if ( copyTimerRef.current ) {
+				clearTimeout( copyTimerRef.current );
+			}
+		};
 	}, [] );
 
 	const call = async ( path, data ) => {
@@ -128,6 +140,75 @@ function App() {
 			setBusy( false );
 			return null;
 		}
+	};
+
+	/**
+	 * Copy recovery codes to the clipboard.
+	 *
+	 * Shows "Copied" on success for two seconds. If the Clipboard API is
+	 * unavailable or denied (e.g. HTTP context), selects the textarea text
+	 * instead and shows a manual-copy prompt.
+	 */
+	const copyCodes = async () => {
+		if ( copyTimerRef.current ) {
+			clearTimeout( copyTimerRef.current );
+		}
+		const text = codes.join( '\n' );
+		try {
+			await window.navigator.clipboard.writeText( text );
+			setCopyLabel( 'copied' );
+			copyTimerRef.current = setTimeout( () => setCopyLabel( '' ), 2000 );
+		} catch ( e ) {
+			if ( codesRef.current ) {
+				codesRef.current.select();
+			}
+			// Keep the manual prompt until another action changes it.
+			setCopyLabel( 'manual' );
+		}
+	};
+
+	/**
+	 * Download recovery codes as a plain-text file.
+	 *
+	 * The file starts with the site name, its URL, and the current date so the
+	 * user knows where the codes belong.
+	 */
+	const downloadCodes = () => {
+		const site = boot.siteName || '';
+		const url = boot.siteUrl || '';
+		const date = new Date().toISOString().slice( 0, 10 );
+		const headerLines = [];
+		if ( site ) {
+			headerLines.push( site );
+		}
+		if ( url ) {
+			headerLines.push( url );
+		}
+		headerLines.push(
+			/* translators: %s: ISO date. */
+			sprintf( __( 'Saved: %s', 'nhrrob-secure' ), date ),
+			'',
+			__(
+				'Recovery codes - each one signs you in once.',
+				'nhrrob-secure'
+			),
+			''
+		);
+		const header = headerLines.join( '\n' );
+		const body = codes.join( '\n' );
+		const blob = new window.Blob( [ header + body + '\n' ], {
+			type: 'text/plain',
+		} );
+		const objUrl = window.URL.createObjectURL( blob );
+		const link = document.createElement( 'a' );
+		const host = url ? new window.URL( url ).hostname : 'recovery';
+		link.href = objUrl;
+		link.download = host + '-recovery-codes.txt';
+		document.body.appendChild( link );
+		link.click();
+		link.remove();
+		// Revoke after the browser has started reading the blob.
+		setTimeout( () => window.URL.revokeObjectURL( objUrl ), 1000 );
 	};
 
 	const begin = async ( method ) => {
@@ -238,29 +319,53 @@ function App() {
 						) }
 					</p>
 				</div>
-				<pre className="nhrrob-secure-profile__codes">
-					{ codes.join( '\n' ) }
-				</pre>
+				<textarea
+					ref={ codesRef }
+					className="nhrrob-secure-profile__codes"
+					readOnly
+					value={ codes.join( '\n' ) }
+					rows={ codes.length }
+					aria-label={ __( 'Recovery codes', 'nhrrob-secure' ) }
+				/>
 				<p className="nhrrob-secure-profile__actions">
 					<button
 						type="button"
 						className="button"
-						onClick={ () => {
-							window.navigator.clipboard
-								.writeText( codes.join( '\n' ) )
-								.catch( () => {} );
-						} }
+						onClick={ downloadCodes }
 					>
-						{ __( 'Copy', 'nhrrob-secure' ) }
-					</button>
+						{ __( 'Download', 'nhrrob-secure' ) }
+					</button>{ ' ' }
+					<button
+						type="button"
+						className="button"
+						onClick={ copyCodes }
+					>
+						{ copyLabel === 'copied'
+							? __( 'Copied', 'nhrrob-secure' )
+							: __( 'Copy', 'nhrrob-secure' ) }
+					</button>{ ' ' }
 					<button
 						type="button"
 						className="button button-primary"
-						onClick={ () => setCodes( null ) }
+						onClick={ () => {
+							if ( copyTimerRef.current ) {
+								clearTimeout( copyTimerRef.current );
+							}
+							setCopyLabel( '' );
+							setCodes( null );
+						} }
 					>
 						{ __( 'I have saved them', 'nhrrob-secure' ) }
 					</button>
 				</p>
+				{ copyLabel === 'manual' && (
+					<p className="description">
+						{ __(
+							'The codes are selected above. Copy them with Ctrl+C or Command+C.',
+							'nhrrob-secure'
+						) }
+					</p>
+				) }
 			</div>
 		);
 	}
