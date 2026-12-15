@@ -7,6 +7,7 @@ name: PHP Compatibility
 on:
   pull_request:
     branches:
+      - dev
       - main
       - trunk
   workflow_dispatch:

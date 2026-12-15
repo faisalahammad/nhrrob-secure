@@ -3,6 +3,7 @@ name: Plugin Check
 on:
   pull_request:
     branches:
+      - dev
       - trunk
       - main
 
