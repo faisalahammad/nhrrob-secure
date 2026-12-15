@@ -39,7 +39,8 @@ Everything lives in one screen under **Tools → Secure**, with a light and a da
 * **Generic sign-in errors**, so the form does not confirm that a username exists.
 * **Bot check** with Cloudflare Turnstile, Google reCAPTCHA (v2 or v3) or hCaptcha on the sign-in, register and lost-password forms and, if you want, on the comment form (optional, with your own keys).
 * **Bot trap.** A hidden field on the registration and comment forms that people never see and form-filling bots fill in. No outside service.
-* **Sign-in notifications.** A user who can edit the site gets an email when their account signs in on a browser it has not used before. Roles you choose can also be emailed, with an optional copy to the site alert address, when their account signs in from a country it has not used before (on a site behind Cloudflare, which reports the country).
+* **Sign-in notifications.** A user who can edit the site gets an email when their account signs in on a browser it has not used before.
+* **New-country alerts.** Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare).
 
 **Users & Sessions**
 
@@ -209,9 +210,6 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 10. Dark theme.
 
 == Changelog ==
-
-= Unreleased =
-- Added: an optional email when an account signs in from a country it has not used before. Choose the roles it applies to, and whether the account owner and the site alert address get the mail. The first sign-in from a known country only teaches the account, and only a site behind Cloudflare reports a country.
 
 = 2.4.2 - 13/12/2026 =
 - Fixed: on the two-factor step, "Don't ask again on this browser" now sits above the code field, so it can be ticked before the code signs you in.

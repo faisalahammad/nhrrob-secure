@@ -643,9 +643,7 @@ export default function Login( { boot, settings, meta, save } ) {
 				icon="mail"
 				actions={
 					<OnOff
-						on={
-							settings.login_notify || settings.new_country_alert
-						}
+						on={ settings.login_notify || settings.country_notify }
 					/>
 				}
 			>
@@ -671,106 +669,42 @@ export default function Login( { boot, settings, meta, save } ) {
 				/>
 				<Row
 					label={ __(
-						'Email when an account signs in from a new country',
+						'Email a user when their account signs in from a new country',
 						'nhrrob-secure'
 					) }
 					help={ __(
-						'The country comes from Cloudflare, the same source as the country rule, and no address is looked up anywhere else. The first sign-in from a known country after you switch this on only teaches the account where it signs in from, so nobody gets mail for signing in as usual.',
+						'Each account remembers the countries it has signed in from. The first sign-in after you switch this on only teaches it the country.',
 						'nhrrob-secure'
 					) }
 					control={
 						<Switch
-							checked={ settings.new_country_alert }
+							checked={ settings.country_notify }
 							label={ __(
-								'New country sign-in alert',
+								'New country notifications',
 								'nhrrob-secure'
 							) }
-							onChange={ ( v ) =>
-								save( { new_country_alert: v } )
-							}
+							onChange={ ( v ) => save( { country_notify: v } ) }
 						/>
 					}
 				>
-					{ settings.new_country_alert && (
-						<>
-							<Field
-								label={ __(
-									'Roles this applies to',
-									'nhrrob-secure'
-								) }
-							>
-								<Chips
-									items={ roles }
-									selected={ settings.new_country_roles }
-									onToggle={ ( value, on ) =>
-										toggleIn(
-											'new_country_roles',
-											value,
-											on
-										)
-									}
-								/>
-							</Field>
-							<Row
-								label={ __(
-									'Email the account owner',
-									'nhrrob-secure'
-								) }
-								control={
-									<Switch
-										checked={
-											settings.new_country_user_email
-										}
-										label={ __(
-											'Email the account owner',
-											'nhrrob-secure'
-										) }
-										onChange={ ( v ) =>
-											save( {
-												new_country_user_email: v,
-											} )
-										}
-									/>
-								}
-							/>
-							<Row
-								label={ __(
-									'Also email the site alert address',
-									'nhrrob-secure'
-								) }
-								help={ sprintf(
-									/* translators: %s: email address. */
-									__( 'Goes to %s.', 'nhrrob-secure' ),
-									meta.alert_to
-								) }
-								control={
-									<Switch
-										checked={
-											settings.new_country_admin_email
-										}
-										label={ __(
-											'Also email the site alert address',
-											'nhrrob-secure'
-										) }
-										onChange={ ( v ) =>
-											save( {
-												new_country_admin_email: v,
-											} )
-										}
-									/>
-								}
-							/>
-							{ ! meta.cloudflare && (
-								<Note tone="warn">
-									{ __(
-										'This request did not come through Cloudflare, so no country is known and no mail is sent. The alert works on a site behind Cloudflare.',
-										'nhrrob-secure'
-									) }
-								</Note>
-							) }
-						</>
+					{ settings.country_notify && (
+						<Chips
+							items={ roles }
+							selected={ settings.country_notify_roles }
+							onToggle={ ( value, on ) =>
+								toggleIn( 'country_notify_roles', value, on )
+							}
+						/>
 					) }
 				</Row>
+				{ settings.country_notify && ! meta.cloudflare && (
+					<Note tone="warn">
+						{ __(
+							'The country comes from Cloudflare. This request did not come through Cloudflare, so no country is known and nothing is sent.',
+							'nhrrob-secure'
+						) }
+					</Note>
+				) }
 			</Panel>
 		</>
 	);
