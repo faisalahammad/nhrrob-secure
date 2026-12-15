@@ -8,6 +8,12 @@ Closes #
 
 <!-- Commands you ran, and whether you tried it on a running WordPress site or in a real browser. -->
 
+## Props
+
+<!-- Who to thank in the changelog: your GitHub username, and anyone who reported, tested or helped with this. Start each name with @. -->
+
+Props @
+
 ## AI assistance
 
 <!-- Required. Tick one. If AI was used, name the tool and the exact model and version. -->
