@@ -295,12 +295,6 @@ function App() {
 								onChange={ ( e ) => setLabel( e.target.value ) }
 							/>
 						</p>
-						<p className="description">
-							{ __(
-								'Change this if you keep several sites in one app. Leave it empty to use the default.',
-								'nhrrob-secure'
-							) }
-						</p>
 						<Qr text={ uri } />
 						<p>
 							<code className="nhrrob-secure-profile__secret">
