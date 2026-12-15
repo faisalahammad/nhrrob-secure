@@ -28,3 +28,4 @@ Props @
 
 - [ ] Based on `dev`, and the pull request targets `dev`
 - [ ] `npm run lint`, `composer run phpcs` and `composer run test:unit` pass
+- [ ] As small as it can be, with tests only for blocker-type behaviour (see "How we like changes" in `CLAUDE.md`)

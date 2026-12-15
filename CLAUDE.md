@@ -4,6 +4,13 @@ Slug `nhrrob-secure` · display name "NHR Secure – Security, Firewall, 2FA, Lo
 
 Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 audit, and §4.5: what was built for 2.1 and what was deliberately left out — read it before proposing a feature), `.ai/DESIGN.md`, `.ai/design/mockup.html`, `.ai/design/brand/` (banner + icon SVG sources).
 
+## How we like changes (people and AI tools alike)
+
+- **Secure first, then minimal.** The smallest change that fully does the job: no option, abstraction or helper it does not need. Of two equally safe ways, take the smaller one.
+- **Tests only where a bug would be a blocker:** sign-in and two-factor, lockouts, address rules, crypto and secrets, parsing (request filter, passkeys), capability and REST gates, file actions. No tests for wording, layout or low-risk UI, or for a case an existing test already pins.
+- **Say what you left out and why** in the pull request.
+- **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request.
+
 ## Rules that are specific to this plugin
 
 1. **A security plugin must not make the site less safe or less reachable.** Anything that can lock the owner out or block a visitor is off by default, and safe mode must switch it off. Verify a protection with a real request, not by reading the code.
