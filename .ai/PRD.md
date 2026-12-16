@@ -343,6 +343,6 @@ Robin: "do a full review of the code changes on this branch. security performanc
 - Not a WAF and not a malware cleaner; the readme says so (§2).
 - Changes are secure first, then minimal; tests only for blocker-type behaviour (Robin, 2026-12-15, #66; "How we like changes" in `CLAUDE.md`).
 - Each release thanks outside contributors: one `Props` line in the readme, and a two-line personal note per contributor plus a haiku in the GitHub release (Robin, 2026-12-15, #67).
-- Issues close at release, not at the merge into `dev`: labelled `merged-to-dev`, with an "After release" checklist when something must be checked live (Robin, 2026-12-16, #71).
+- Issues close at release, not at the merge into `dev`: labelled `merged-to-dev` (on its own, replacing `help wanted` and `needs-triage`, 2026-12-16), with an "After release" checklist when something must be checked live (Robin, 2026-12-16, #71).
 - No one-click "This wasn't me" link in sign-in emails. The new-browser email links to WordPress's own lost-password page, and a new password already signs out every other browser (login cookies carry part of the password hash). A link that acts when opened lets mail scanners, or anyone who reads the email, lock the owner out, and the plugin never makes its own reset links (Robin, 2026-12-16, #30, #54).
 - Contributors start from issues labelled `help wanted`, which Robin adds after checking an issue. Every other new issue is labelled `needs-triage` by `.github/workflows/triage.yml` (Robin, 2026-12-16).
