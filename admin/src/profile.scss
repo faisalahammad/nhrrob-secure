@@ -30,10 +30,7 @@
 		font-family: monospace;
 		font-size: 14px;
 		line-height: 1.8;
-		// Single column: the old two-column <pre> is now a textarea.
-		min-width: 240px;
 		resize: none;
-		cursor: text;
 	}
 
 	&__actions {
@@ -62,11 +59,6 @@
 	.nhrrob-secure-front & input.regular-text {
 		max-width: 320px;
 		width: 100%;
-	}
-
-	.nhrrob-secure-front & textarea.nhrrob-secure-profile__codes {
-		max-width: 100%;
-		box-sizing: border-box;
 	}
 
 	&__on {
