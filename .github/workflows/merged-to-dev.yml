@@ -1,0 +1,25 @@
+name: Merged to dev
+# When a pull request is merged into dev, each issue it closes ("Closes #12")
+# gets `merged-to-dev` and loses `help wanted` and `needs-triage`. The issue
+# stays open until the release (CLAUDE.md, "How we like changes").
+# pull_request_target runs this file from dev, never from the pull request,
+# and nothing is checked out: the description is only read for issue numbers.
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [dev]
+permissions:
+  issues: write
+jobs:
+  label:
+    if: ${{ github.event.pull_request.merged }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label the issues it closes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          for n in $(printf '%s' "$BODY" | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):? +#[0-9]+' | grep -oE '[0-9]+$' | sort -u); do
+            gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --add-label merged-to-dev --remove-label "help wanted" --remove-label needs-triage
+          done
