@@ -939,6 +939,7 @@ class TwoFactor {
 			[
 				'restRoot' => esc_url_raw( rest_url() ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
+				'siteUrl'  => esc_url_raw( home_url() ),
 			]
 		);
 		if ( file_exists( $dir . '/profile.css' ) ) {

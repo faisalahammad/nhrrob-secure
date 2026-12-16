@@ -107,8 +107,10 @@ function App() {
 	const [ password, setPassword ] = useState( '' );
 	const [ ask, setAsk ] = useState( '' ); // 'disable' | 'recovery'
 	const [ codes, setCodes ] = useState( null );
+	const [ copied, setCopied ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
+	const codesRef = useRef( null );
 
 	useEffect( () => {
 		api( '' )
@@ -128,6 +130,60 @@ function App() {
 			setBusy( false );
 			return null;
 		}
+	};
+
+	/**
+	 * Copy recovery codes to the clipboard.
+	 *
+	 * Shows "Copied" on success for two seconds. If the Clipboard API is
+	 * unavailable or denied (e.g. HTTP context), selects the textarea text
+	 * and shows the error notice.
+	 */
+	const copyCodes = async () => {
+		try {
+			await window.navigator.clipboard.writeText( codes.join( '\n' ) );
+			setError( '' );
+			setCopied( true );
+			setTimeout( () => setCopied( false ), 2000 );
+		} catch ( e ) {
+			if ( codesRef.current ) {
+				codesRef.current.select();
+				setError(
+					__(
+						'Copying was not allowed here. The codes are selected: copy them by hand.',
+						'nhrrob-secure'
+					)
+				);
+			}
+		}
+	};
+
+	/**
+	 * Download recovery codes as a plain-text file.
+	 *
+	 * The file starts with the site address and the current date so the user
+	 * knows where the codes belong.
+	 */
+	const downloadCodes = () => {
+		const url = new window.URL( boot.siteUrl );
+		const text = [
+			url.host,
+			new Date().toISOString().slice( 0, 10 ),
+			'',
+			...codes,
+		].join( '\n' );
+		const blob = new window.Blob( [ text + '\n' ], {
+			type: 'text/plain',
+		} );
+		const objUrl = window.URL.createObjectURL( blob );
+		const link = document.createElement( 'a' );
+		link.href = objUrl;
+		link.download = url.hostname + '-recovery-codes.txt';
+		document.body.appendChild( link );
+		link.click();
+		link.remove();
+		// Revoke after the browser has started reading the blob.
+		setTimeout( () => window.URL.revokeObjectURL( objUrl ), 1000 );
 	};
 
 	const begin = async ( method ) => {
@@ -224,6 +280,7 @@ function App() {
 	if ( codes ) {
 		return (
 			<div>
+				{ notice }
 				<div className="notice notice-success inline">
 					<p>
 						<strong>
@@ -238,25 +295,38 @@ function App() {
 						) }
 					</p>
 				</div>
-				<pre className="nhrrob-secure-profile__codes">
-					{ codes.join( '\n' ) }
-				</pre>
+				<textarea
+					ref={ codesRef }
+					className="nhrrob-secure-profile__codes"
+					readOnly
+					value={ codes.join( '\n' ) }
+					rows={ codes.length }
+					aria-label={ __( 'Recovery codes', 'nhrrob-secure' ) }
+				/>
 				<p className="nhrrob-secure-profile__actions">
 					<button
 						type="button"
 						className="button"
-						onClick={ () => {
-							window.navigator.clipboard
-								.writeText( codes.join( '\n' ) )
-								.catch( () => {} );
-						} }
+						onClick={ downloadCodes }
 					>
-						{ __( 'Copy', 'nhrrob-secure' ) }
-					</button>
+						{ __( 'Download', 'nhrrob-secure' ) }
+					</button>{ ' ' }
+					<button
+						type="button"
+						className="button"
+						onClick={ copyCodes }
+					>
+						{ copied
+							? __( 'Copied', 'nhrrob-secure' )
+							: __( 'Copy', 'nhrrob-secure' ) }
+					</button>{ ' ' }
 					<button
 						type="button"
 						className="button button-primary"
-						onClick={ () => setCodes( null ) }
+						onClick={ () => {
+							setCodes( null );
+							setError( '' );
+						} }
 					>
 						{ __( 'I have saved them', 'nhrrob-secure' ) }
 					</button>

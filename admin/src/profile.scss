@@ -27,11 +27,10 @@
 		background: #fff;
 		border: 1px solid #c3c4c7;
 		border-radius: 4px;
+		font-family: monospace;
 		font-size: 14px;
 		line-height: 1.8;
-		columns: 2;
-		column-gap: 32px;
-		user-select: all;
+		resize: none;
 	}
 
 	&__actions {
