@@ -4,7 +4,7 @@ Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.2
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -215,6 +215,15 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.5.0 - 17/12/2026 =
+- Added: Sign-in length, under Users & Sessions. Users who can work in the dashboard sign in again after 1, 3 or 7 days, even with "Remember Me", and longer sign-ins already open end on their next page load. Off by default.
+- Added: new-country alerts, under Login. Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare). Off by default.
+- Added: when setting up an authenticator app, you can change the name the app shows for the account before you scan the code.
+- Improved: recovery codes can be downloaded as a text file or copied with one click, which confirms with "Copied". "I have saved them" closes them.
+- Improved: on the two-factor step, "Trust this browser for N days" sits just above Verify, and the step's styles moved into a stylesheet.
+- Fixed: the Settings link on the Plugins screen now opens Secure with its menu item highlighted.
+- Props [Faisal Ahammad](https://github.com/faisalahammad) for every change in this release.
+
 = 2.4.2 - 13/12/2026 =
 - Fixed: on the two-factor step, "Don't ask again on this browser" now sits above the code field, so it can be ticked before the code signs you in.
 - Fixed: after going Back, the two-factor code form can be sent again.
@@ -364,6 +373,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Adds Sign-in length and new-country alerts, both off until you switch them on. No settings change.
 
 = 2.4.2 =
 Two-factor fixes: the "trust this browser" box can be ticked again, and the code form works after going Back. No settings change.
