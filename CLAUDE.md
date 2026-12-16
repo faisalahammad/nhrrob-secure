@@ -10,7 +10,7 @@ Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 aud
 - **Secure first, then minimal.** The smallest change that fully does the job: no option, abstraction or helper it does not need. Of two equally safe ways, take the smaller one.
 - **Tests only where a bug would be a blocker:** sign-in and two-factor, lockouts, address rules, crypto and secrets, parsing (request filter, passkeys), capability and REST gates, file actions. No tests for wording, layout or low-risk UI, or for a case an existing test already pins.
 - **Say what you left out and why** in the pull request.
-- **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request.
+- **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request. How a pull request is reviewed, step by step: `.ai/skills/review_pr.md`.
 - **Issues close at release, not at the merge.** On the merge into `dev`, the issue stays open and gets the `merged-to-dev` label in place of `help wanted` and `needs-triage`, on its own (`.github/workflows/merged-to-dev.yml`, from the PR's "Closes #N"), plus an "After release" checklist when something can only be checked on a live site (a real sign-in behind Cloudflare, a WP-CLI run). The release closes it (`.ai/skills/release_plugin.md`, Step 5).
 
 ## Rules that are specific to this plugin
