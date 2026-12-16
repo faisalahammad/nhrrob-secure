@@ -53,10 +53,33 @@ function Qr( { text } ) {
 }
 
 /**
+ * The otpauth:// address for an authenticator app. Rebuilt here whenever the
+ * user changes the entry name, so the QR code is right before it is scanned.
+ * Mirrors Totp::uri(): a colon becomes a space, then both labels are encoded.
+ *
+ * @param {string} secret  Base32 secret.
+ * @param {string} account Account label (the user's email).
+ * @param {string} issuer  Entry name.
+ * @return {string} The address.
+ */
+function otpauth( secret, account, issuer ) {
+	const label = issuer.replace( /:/g, ' ' );
+	// PHP's rawurlencode() also escapes ! ' ( ) *, which encodeURIComponent() does not.
+	const raw = ( text ) =>
+		encodeURIComponent( text ).replace(
+			/[!'()*]/g,
+			( c ) => '%' + c.charCodeAt( 0 ).toString( 16 ).toUpperCase()
+		);
+	return `otpauth://totp/${ raw( label ) }:${ raw(
+		account
+	) }?secret=${ secret }&issuer=${ raw( label ) }`;
+}
+
+/**
  * Text input that runs an action on Enter instead of submitting the profile form around it.
  *
  * @param {Object}   root0         Props.
- * @param {Function} root0.onEnter Called when Enter is pressed.
+ * @param {Function} root0.onEnter Called when Enter is pressed; the form is still not submitted.
  * @return {Object} Input element.
  */
 function Input( { onEnter, ...props } ) {
@@ -66,7 +89,9 @@ function Input( { onEnter, ...props } ) {
 			onKeyDown={ ( e ) => {
 				if ( e.key === 'Enter' ) {
 					e.preventDefault();
-					onEnter();
+					if ( onEnter ) {
+						onEnter();
+					}
 				}
 			} }
 			{ ...props }
@@ -77,6 +102,7 @@ function Input( { onEnter, ...props } ) {
 function App() {
 	const [ status, setStatus ] = useState( null );
 	const [ setup, setSetup ] = useState( null );
+	const [ label, setLabel ] = useState( '' );
 	const [ code, setCode ] = useState( '' );
 	const [ password, setPassword ] = useState( '' );
 	const [ ask, setAsk ] = useState( '' ); // 'disable' | 'recovery'
@@ -108,6 +134,7 @@ function App() {
 		const res = await call( '/begin', { method } );
 		if ( res ) {
 			setCode( '' );
+			setLabel( res.issuer || '' );
 			setSetup( res );
 		}
 	};
@@ -239,6 +266,13 @@ function App() {
 	}
 
 	if ( setup ) {
+		// An empty field falls back to the name the server chose; anything else
+		// rebuilds the address, so the QR code follows the text.
+		const name = label.trim();
+		const uri =
+			'' === name
+				? setup.uri
+				: otpauth( setup.secret, status.email, name );
 		return (
 			<div>
 				{ notice }
@@ -250,7 +284,18 @@ function App() {
 								'nhrrob-secure'
 							) }
 						</p>
-						<Qr text={ setup.uri } />
+						<p>
+							<label htmlFor="nhrrob-secure-2fa-entry">
+								{ __( 'Name in your app', 'nhrrob-secure' ) }
+							</label>{ ' ' }
+							<Input
+								id="nhrrob-secure-2fa-entry"
+								type="text"
+								value={ label }
+								onChange={ ( e ) => setLabel( e.target.value ) }
+							/>
+						</p>
+						<Qr text={ uri } />
 						<p>
 							<code className="nhrrob-secure-profile__secret">
 								{ setup.secret
