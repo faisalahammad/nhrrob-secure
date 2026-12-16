@@ -12,6 +12,9 @@ WordPress security that stays out of the way: login protection, two-factor, fire
 
 == Description ==
 
+🚀 [GitHub Repository](https://github.com/nhrrob/nhrrob-secure) – Found a bug or have a feature request? Let us know!  
+💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!
+
 NHR Secure is a complete security plugin for WordPress: it protects the sign-in form and the accounts behind it, filters hostile requests, hardens the site, scans for known vulnerabilities and changed files, and keeps a record of what happened. It is small, needs no account or cloud service, and has no upsells.
 
 Everything lives in one screen under **Tools → Secure**, with a light and a dark theme. Changes save as you make them.
