@@ -6,7 +6,7 @@ Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 aud
 
 ## How we like changes (people and AI tools alike)
 
-- **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. An AI tool that files an issue labels it `needs-triage`.
+- **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. Every new issue without `help wanted` gets `needs-triage` on its own (`.github/workflows/triage.yml`).
 - **Secure first, then minimal.** The smallest change that fully does the job: no option, abstraction or helper it does not need. Of two equally safe ways, take the smaller one.
 - **Tests only where a bug would be a blocker:** sign-in and two-factor, lockouts, address rules, crypto and secrets, parsing (request filter, passkeys), capability and REST gates, file actions. No tests for wording, layout or low-risk UI, or for a case an existing test already pins.
 - **Say what you left out and why** in the pull request.
