@@ -45,6 +45,7 @@ git merge staging
      = X.Y.Z - DD/MM/YYYY =
      - Few minor bug fixes & improvements
      ```
+   - The changelog lines and the Props come from the open `merged-to-dev` issues and their pull requests.
    - Thank each outside contributor with one line, as in 2.4.2: `- Props [name](https://github.com/login) for …`. Take the names from the merged pull requests' "Props" sections.
 
 ## Step 3: Commit and PR
@@ -93,7 +94,14 @@ git merge staging
    > *the lock is still yours.*
    ```
 
-## Step 5: Post-Release Sync
+## Step 5: Close the released issues
+After the tag is pushed, close every issue the release shipped:
+```bash
+gh issue list --label merged-to-dev --state open
+```
+For each one: run its "After release" checklist, if it has one, on a live site with the new version. Then close it with `Released in X.Y.Z.` and remove the label. An issue whose checklist fails stays open with a comment saying what failed.
+
+## Step 6: Post-Release Sync
 Ensure all development branches are in sync with the new release.
 1. **Sync Dev**: Merge `main` back into `dev`.
    ```bash

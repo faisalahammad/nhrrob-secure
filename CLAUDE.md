@@ -10,6 +10,7 @@ Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 aud
 - **Tests only where a bug would be a blocker:** sign-in and two-factor, lockouts, address rules, crypto and secrets, parsing (request filter, passkeys), capability and REST gates, file actions. No tests for wording, layout or low-risk UI, or for a case an existing test already pins.
 - **Say what you left out and why** in the pull request.
 - **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request.
+- **Issues close at release, not at the merge.** On the merge into `dev`, the issue stays open with the `merged-to-dev` label, plus an "After release" checklist when something can only be checked on a live site (a real sign-in behind Cloudflare, a WP-CLI run). The release closes it (`.ai/skills/release_plugin.md`, Step 5).
 
 ## Rules that are specific to this plugin
 
