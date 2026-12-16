@@ -338,3 +338,4 @@ Robin: "do a full review of the code changes on this branch. security performanc
 - Not a WAF and not a malware cleaner; the readme says so (§2).
 - Changes are secure first, then minimal; tests only for blocker-type behaviour (Robin, 2026-12-15, #66; "How we like changes" in `CLAUDE.md`).
 - Each release thanks outside contributors: one `Props` line in the readme, and a two-line personal note per contributor plus a haiku in the GitHub release (Robin, 2026-12-15, #67).
+- Issues close at release, not at the merge into `dev`: labelled `merged-to-dev`, with an "After release" checklist when something must be checked live (Robin, 2026-12-16, #71).
