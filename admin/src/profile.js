@@ -323,7 +323,10 @@ function App() {
 					<button
 						type="button"
 						className="button button-primary"
-						onClick={ () => setCodes( null ) }
+						onClick={ () => {
+							setCodes( null );
+							setError( '' );
+						} }
 					>
 						{ __( 'I have saved them', 'nhrrob-secure' ) }
 					</button>
