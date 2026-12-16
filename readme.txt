@@ -4,13 +4,16 @@ Tags: security, firewall, 2fa, limit login attempts, activity log
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.2
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 WordPress security that stays out of the way: login protection, two-factor, firewall, hardening, a scanner and an activity log.
 
 == Description ==
+
+🚀 [GitHub Repository](https://github.com/nhrrob/nhrrob-secure) – Found a bug or have a feature request? Let us know!  
+💬 [Slack Community](https://join.slack.com/t/nhrrob/shared_invite/zt-2m3nyrl1f-eKv7wwJzsiALcg0nY6~e0Q) – Got questions or just want to chat? Come hang out with us on Slack!
 
 NHR Secure is a complete security plugin for WordPress: it protects the sign-in form and the accounts behind it, filters hostile requests, hardens the site, scans for known vulnerabilities and changed files, and keeps a record of what happened. It is small, needs no account or cloud service, and has no upsells.
 
@@ -40,6 +43,7 @@ Everything lives in one screen under **Tools → Secure**, with a light and a da
 * **Bot check** with Cloudflare Turnstile, Google reCAPTCHA (v2 or v3) or hCaptcha on the sign-in, register and lost-password forms and, if you want, on the comment form (optional, with your own keys).
 * **Bot trap.** A hidden field on the registration and comment forms that people never see and form-filling bots fill in. No outside service.
 * **Sign-in notifications.** A user who can edit the site gets an email when their account signs in on a browser it has not used before.
+* **New-country alerts.** Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare).
 
 **Users & Sessions**
 
@@ -47,6 +51,7 @@ Everything lives in one screen under **Tools → Secure**, with a light and a da
 * Sign out one user or everyone else, reset a user's two-factor, and automatically sign out idle users who can work in the dashboard (customers and subscribers are left alone).
 * **Password expiry** for administrators and editors, and **"require a new password"** for one user, a role or everyone.
 * **Session limit.** At most the number of sessions you choose per user; the oldest one is ended, so a lost device cannot keep its owner out.
+* **Sign-in length.** Users who can work in the dashboard sign in again after 1, 3 or 7 days, even with "Remember Me"; longer sign-ins already open end on their next page load.
 * **Temporary access.** Give an account an end date, for support staff or a contractor. After it the account cannot sign in and its sessions end; nothing is deleted.
 
 **Firewall**
@@ -210,6 +215,15 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 
 == Changelog ==
 
+= 2.5.0 - 17/12/2026 =
+- Added: Sign-in length, under Users & Sessions. Users who can work in the dashboard sign in again after 1, 3 or 7 days, even with "Remember Me", and longer sign-ins already open end on their next page load. Off by default.
+- Added: new-country alerts, under Login. Users of the roles you choose get an email when their account signs in from a country it has not signed in from before (when your site is behind Cloudflare). Off by default.
+- Added: when setting up an authenticator app, you can change the name the app shows for the account before you scan the code.
+- Improved: recovery codes can be downloaded as a text file or copied with one click, which confirms with "Copied". "I have saved them" closes them.
+- Improved: on the two-factor step, "Trust this browser for N days" sits just above Verify, and the step's styles moved into a stylesheet.
+- Fixed: the Settings link on the Plugins screen now opens Secure with its menu item highlighted.
+- Props [Faisal Ahammad](https://github.com/faisalahammad) for every change in this release.
+
 = 2.4.2 - 13/12/2026 =
 - Fixed: on the two-factor step, "Don't ask again on this browser" now sits above the code field, so it can be ticked before the code signs you in.
 - Fixed: after going Back, the two-factor code form can be sent again.
@@ -359,6 +373,9 @@ The admin app is built with `@wordpress/scripts`. The readable source is include
 - Initial beta release. Cheers!
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Adds Sign-in length and new-country alerts, both off until you switch them on. No settings change.
 
 = 2.4.2 =
 Two-factor fixes: the "trust this browser" box can be ticked again, and the code form works after going Back. No settings change.

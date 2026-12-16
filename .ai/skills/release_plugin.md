@@ -45,6 +45,8 @@ git merge staging
      = X.Y.Z - DD/MM/YYYY =
      - Few minor bug fixes & improvements
      ```
+   - The changelog lines and the Props come from the open `merged-to-dev` issues and their pull requests.
+   - Thank each outside contributor with one line, as in 2.4.2: `- Props [name](https://github.com/login) for …`. Take the names from the merged pull requests' "Props" sections.
 
 ## Step 3: Commit and PR
 1. Commit the version bump:
@@ -74,10 +76,32 @@ git merge staging
    ```
 4. **Publish GitHub Release**:
    ```bash
-   gh release create vX.Y.Z --title "X.Y.Z" --notes "Changelog description here"
+   gh release create vX.Y.Z --title "X.Y.Z" --notes-file notes.md
+   ```
+   `notes.md` holds the changelog, then, when outside contributors helped:
+   - **Thank you**: two lines per contributor. What they did here, and one true, specific thing about their wider work, from `gh api users/<login>` and `gh search prs --author <login> --merged`. Warm and plain, no flattery, and use their name, never a guessed pronoun.
+   - **A haiku** (5, 7 and 5 syllables) about what the release changed, as WordPress ends its release posts.
+
+   These live in the GitHub release only. The readme keeps the one-line `Props`, because every site downloads it.
+
+   ```markdown
+   ## Thank you
+
+   **Faisal Ahammad** ([@faisalahammad](https://github.com/faisalahammad)) let you rename the authenticator entry (#42) and made the Settings link follow its menu (#52). Between alert channels for WordPress/smtp and fixes in Gutenberg and Plugin Check, Faisal keeps finding time for Secure. Thank you.
+
+   > *Your phone learns a name,*
+   > *a fresh code each half minute,*
+   > *the lock is still yours.*
    ```
 
-## Step 5: Post-Release Sync
+## Step 5: Close the released issues
+After the tag is pushed, close every issue the release shipped:
+```bash
+gh issue list --label merged-to-dev --state open
+```
+For each one: run its "After release" checklist, if it has one, on a live site with the new version. Then close it with `Released in X.Y.Z.` and remove the label. An issue whose checklist fails stays open with a comment saying what failed.
+
+## Step 6: Post-Release Sync
 Ensure all development branches are in sync with the new release.
 1. **Sync Dev**: Merge `main` back into `dev`.
    ```bash

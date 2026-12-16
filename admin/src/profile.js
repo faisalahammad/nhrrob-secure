@@ -53,10 +53,33 @@ function Qr( { text } ) {
 }
 
 /**
+ * The otpauth:// address for an authenticator app. Rebuilt here whenever the
+ * user changes the entry name, so the QR code is right before it is scanned.
+ * Mirrors Totp::uri(): a colon becomes a space, then both labels are encoded.
+ *
+ * @param {string} secret  Base32 secret.
+ * @param {string} account Account label (the user's email).
+ * @param {string} issuer  Entry name.
+ * @return {string} The address.
+ */
+function otpauth( secret, account, issuer ) {
+	const label = issuer.replace( /:/g, ' ' );
+	// PHP's rawurlencode() also escapes ! ' ( ) *, which encodeURIComponent() does not.
+	const raw = ( text ) =>
+		encodeURIComponent( text ).replace(
+			/[!'()*]/g,
+			( c ) => '%' + c.charCodeAt( 0 ).toString( 16 ).toUpperCase()
+		);
+	return `otpauth://totp/${ raw( label ) }:${ raw(
+		account
+	) }?secret=${ secret }&issuer=${ raw( label ) }`;
+}
+
+/**
  * Text input that runs an action on Enter instead of submitting the profile form around it.
  *
  * @param {Object}   root0         Props.
- * @param {Function} root0.onEnter Called when Enter is pressed.
+ * @param {Function} root0.onEnter Called when Enter is pressed; the form is still not submitted.
  * @return {Object} Input element.
  */
 function Input( { onEnter, ...props } ) {
@@ -66,7 +89,9 @@ function Input( { onEnter, ...props } ) {
 			onKeyDown={ ( e ) => {
 				if ( e.key === 'Enter' ) {
 					e.preventDefault();
-					onEnter();
+					if ( onEnter ) {
+						onEnter();
+					}
 				}
 			} }
 			{ ...props }
@@ -77,12 +102,15 @@ function Input( { onEnter, ...props } ) {
 function App() {
 	const [ status, setStatus ] = useState( null );
 	const [ setup, setSetup ] = useState( null );
+	const [ label, setLabel ] = useState( '' );
 	const [ code, setCode ] = useState( '' );
 	const [ password, setPassword ] = useState( '' );
 	const [ ask, setAsk ] = useState( '' ); // 'disable' | 'recovery'
 	const [ codes, setCodes ] = useState( null );
+	const [ copied, setCopied ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
+	const codesRef = useRef( null );
 
 	useEffect( () => {
 		api( '' )
@@ -104,10 +132,65 @@ function App() {
 		}
 	};
 
+	/**
+	 * Copy recovery codes to the clipboard.
+	 *
+	 * Shows "Copied" on success for two seconds. If the Clipboard API is
+	 * unavailable or denied (e.g. HTTP context), selects the textarea text
+	 * and shows the error notice.
+	 */
+	const copyCodes = async () => {
+		try {
+			await window.navigator.clipboard.writeText( codes.join( '\n' ) );
+			setError( '' );
+			setCopied( true );
+			setTimeout( () => setCopied( false ), 2000 );
+		} catch ( e ) {
+			if ( codesRef.current ) {
+				codesRef.current.select();
+				setError(
+					__(
+						'Copying was not allowed here. The codes are selected: copy them by hand.',
+						'nhrrob-secure'
+					)
+				);
+			}
+		}
+	};
+
+	/**
+	 * Download recovery codes as a plain-text file.
+	 *
+	 * The file starts with the site address and the current date so the user
+	 * knows where the codes belong.
+	 */
+	const downloadCodes = () => {
+		const url = new window.URL( boot.siteUrl );
+		const text = [
+			url.host,
+			new Date().toISOString().slice( 0, 10 ),
+			'',
+			...codes,
+		].join( '\n' );
+		const blob = new window.Blob( [ text + '\n' ], {
+			type: 'text/plain',
+		} );
+		const objUrl = window.URL.createObjectURL( blob );
+		const link = document.createElement( 'a' );
+		link.href = objUrl;
+		link.download = url.hostname + '-recovery-codes.txt';
+		document.body.appendChild( link );
+		link.click();
+		link.remove();
+		// Revoke after the browser has started reading the blob.
+		setTimeout( () => window.URL.revokeObjectURL( objUrl ), 1000 );
+	};
+
 	const begin = async ( method ) => {
 		const res = await call( '/begin', { method } );
 		if ( res ) {
 			setCode( '' );
+			setLabel( res.issuer || '' );
 			setSetup( res );
 		}
 	};
@@ -197,6 +280,7 @@ function App() {
 	if ( codes ) {
 		return (
 			<div>
+				{ notice }
 				<div className="notice notice-success inline">
 					<p>
 						<strong>
@@ -211,25 +295,38 @@ function App() {
 						) }
 					</p>
 				</div>
-				<pre className="nhrrob-secure-profile__codes">
-					{ codes.join( '\n' ) }
-				</pre>
+				<textarea
+					ref={ codesRef }
+					className="nhrrob-secure-profile__codes"
+					readOnly
+					value={ codes.join( '\n' ) }
+					rows={ codes.length }
+					aria-label={ __( 'Recovery codes', 'nhrrob-secure' ) }
+				/>
 				<p className="nhrrob-secure-profile__actions">
 					<button
 						type="button"
 						className="button"
-						onClick={ () => {
-							window.navigator.clipboard
-								.writeText( codes.join( '\n' ) )
-								.catch( () => {} );
-						} }
+						onClick={ downloadCodes }
 					>
-						{ __( 'Copy', 'nhrrob-secure' ) }
-					</button>
+						{ __( 'Download', 'nhrrob-secure' ) }
+					</button>{ ' ' }
+					<button
+						type="button"
+						className="button"
+						onClick={ copyCodes }
+					>
+						{ copied
+							? __( 'Copied', 'nhrrob-secure' )
+							: __( 'Copy', 'nhrrob-secure' ) }
+					</button>{ ' ' }
 					<button
 						type="button"
 						className="button button-primary"
-						onClick={ () => setCodes( null ) }
+						onClick={ () => {
+							setCodes( null );
+							setError( '' );
+						} }
 					>
 						{ __( 'I have saved them', 'nhrrob-secure' ) }
 					</button>
@@ -239,6 +336,13 @@ function App() {
 	}
 
 	if ( setup ) {
+		// An empty field falls back to the name the server chose; anything else
+		// rebuilds the address, so the QR code follows the text.
+		const name = label.trim();
+		const uri =
+			'' === name
+				? setup.uri
+				: otpauth( setup.secret, status.email, name );
 		return (
 			<div>
 				{ notice }
@@ -250,7 +354,18 @@ function App() {
 								'nhrrob-secure'
 							) }
 						</p>
-						<Qr text={ setup.uri } />
+						<p>
+							<label htmlFor="nhrrob-secure-2fa-entry">
+								{ __( 'Name in your app', 'nhrrob-secure' ) }
+							</label>{ ' ' }
+							<Input
+								id="nhrrob-secure-2fa-entry"
+								type="text"
+								value={ label }
+								onChange={ ( e ) => setLabel( e.target.value ) }
+							/>
+						</p>
+						<Qr text={ uri } />
 						<p>
 							<code className="nhrrob-secure-profile__secret">
 								{ setup.secret

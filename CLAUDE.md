@@ -4,6 +4,15 @@ Slug `nhrrob-secure` · display name "NHR Secure – Security, Firewall, 2FA, Lo
 
 Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 audit, and §4.5: what was built for 2.1 and what was deliberately left out — read it before proposing a feature), `.ai/DESIGN.md`, `.ai/design/mockup.html`, `.ai/design/brand/` (banner + icon SVG sources).
 
+## How we like changes (people and AI tools alike)
+
+- **Start from an issue labelled `help wanted`.** Robin adds that label after checking an issue: it is wanted and ready to build. An issue without it is still an idea, often one an AI tool suggested, and may change or be closed, so ask on the issue before starting. Every new issue without `help wanted` gets `needs-triage` on its own (`.github/workflows/triage.yml`).
+- **Secure first, then minimal.** The smallest change that fully does the job: no option, abstraction or helper it does not need. Of two equally safe ways, take the smaller one.
+- **Tests only where a bug would be a blocker:** sign-in and two-factor, lockouts, address rules, crypto and secrets, parsing (request filter, passkeys), capability and REST gates, file actions. No tests for wording, layout or low-risk UI, or for a case an existing test already pins.
+- **Say what you left out and why** in the pull request.
+- **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request. How a pull request is reviewed, step by step: `.ai/skills/review_pr.md`.
+- **Issues close at release, not at the merge.** On the merge into `dev`, the issue stays open and gets the `merged-to-dev` label in place of `help wanted` and `needs-triage`, on its own (`.github/workflows/merged-to-dev.yml`, from the PR's "Closes #N"), plus an "After release" checklist when something can only be checked on a live site (a real sign-in behind Cloudflare, a WP-CLI run). The release closes it (`.ai/skills/release_plugin.md`, Step 5).
+
 ## Rules that are specific to this plugin
 
 1. **A security plugin must not make the site less safe or less reachable.** Anything that can lock the owner out or block a visitor is off by default, and safe mode must switch it off. Verify a protection with a real request, not by reading the code.
@@ -21,7 +30,7 @@ nhrrob-secure.php          main class, constants, activation, maybe_upgrade(), c
 uninstall.php              per-site cleanup (respects delete_on_uninstall), user meta, .htaccess block
 includes/
   Core/     Settings, Ip, Activity, State, Store, Alerts, Upgrade, Bootstrap, Module, ModuleRegistry, Abilities
-  Services/ LoginGuard, LoginUrl, BotCheck, Honeypot, Totp, TwoFactor, Passkeys, Passwords, Sessions, Access,
+  Services/ LoginGuard, LoginUrl, BotCheck, Honeypot, Totp, TwoFactor, Passkeys, Passwords, Sessions, Access, NewCountry,
             Firewall, RateLimit, Hardening, FileProtection, Permissions, Salts, Scan, Vulnerabilities,
             Integrity, Monitor, DatabaseScan, CodeScan, Schedule, Summary, Checks, Setup, EventLogger
   Rest/     RestController (base), SettingsController, SecurityController, ScannerController, TwoFactorController
@@ -49,7 +58,7 @@ tests/                     PHPUnit + WP_Mock
 
 Rate-limit counters are **not stored**: they live in the persistent object cache (group `nhrrob_secure_rate`, two-minute keys), and the feature cannot be switched on without one.
 
-User meta: `nhrrob_secure_2fa_enabled|method|secret|recovery_codes|pending|last_step|due|trusted|fails`, `nhrrob_secure_passkeys`, `nhrrob_secure_pw_changed|pw_must`, `nhrrob_secure_last_login`, `nhrrob_secure_last_activity`, `nhrrob_secure_known` (hashes of browsers the account has used, for sign-in notifications), `nhrrob_secure_expires` (end date of temporary access). Transients: `nhrrob_secure_2fa_{md5}` (sign-in challenge, 10 min), `nhrrob_secure_pk_{id}` (passkey registration challenge), `nhrrob_secure_pw_{id}`, `nhrrob_secure_alert_{md5}`, `nhrrob_secure_vuln_lock` (one stepper at a time); site transient `nhrrob_secure_network` (Network Admin rows, 5 min). Cookies: `nhrrob_secure_trust_{COOKIEHASH}` (trusted browser), `nhrrob_secure_known_{COOKIEHASH}` (known browser, one year). Cron: `nhrrob_secure_vulnerability_check` (daily, reschedules itself per batch), `nhrrob_secure_scan` (daily/weekly per `scan_schedule`, walks its phases one tick a minute), `nhrrob_secure_summary` (weekly, when on).
+User meta: `nhrrob_secure_2fa_enabled|method|secret|recovery_codes|pending|last_step|due|trusted|fails`, `nhrrob_secure_passkeys`, `nhrrob_secure_pw_changed|pw_must`, `nhrrob_secure_last_login`, `nhrrob_secure_last_activity`, `nhrrob_secure_known` (hashes of browsers the account has used, for sign-in notifications), `nhrrob_secure_countries` (countries the account has signed in from, Cloudflare's code, last 20; for new-country alerts), `nhrrob_secure_expires` (end date of temporary access). Transients: `nhrrob_secure_2fa_{md5}` (sign-in challenge, 10 min), `nhrrob_secure_pk_{id}` (passkey registration challenge), `nhrrob_secure_pw_{id}`, `nhrrob_secure_alert_{md5}`, `nhrrob_secure_vuln_lock` (one stepper at a time); site transient `nhrrob_secure_network` (Network Admin rows, 5 min). Cookies: `nhrrob_secure_trust_{COOKIEHASH}` (trusted browser), `nhrrob_secure_known_{COOKIEHASH}` (known browser, one year). Cron: `nhrrob_secure_vulnerability_check` (daily, reschedules itself per batch), `nhrrob_secure_scan` (daily/weekly per `scan_schedule`, walks its phases one tick a minute), `nhrrob_secure_summary` (weekly, when on).
 
 A change of stored shape needs a migration: bump `NHRRob_Secure::DB_VERSION` and add the step to `Core\Upgrade::run()`. An install coming from 1.x migrates on its first request of any kind; later bumps wait for admin/cron/CLI. A step that makes requests to the site itself (the 2.3.0 `.htaccess` rewrite) never runs on a visitor's request: `db_version` stays at the step before, and the next admin/cron/CLI request finishes it.
 
@@ -103,7 +112,7 @@ Gate `can_manage` = `manage_options`. `can_manage_files` adds "super admin on mu
 - Lockouts: a successful sign-in forgives only its own username (`LoginGuard::forgive`); a running lock is never pruned; a probe lock (`px`) keeps an address off the public site at `init`, never off wp-login.php or a signed-in user, and cross-site requests (`Sec-Fetch-Site`) are not counted.
 - The request filter treats a pattern that fails to run as a match (never fail open) and uses atomic groups for comment runs.
 - A quarantined file's name keeps no `.php` (`CodeScan::quarantine_name`): `shell.php` → `shell_php.suspected`.
-- Activity log: sign-ins/sign-outs only for users with `edit_posts`; refused-request rows capped at 200; when full, info rows go before warnings and criticals. The idle timeout also applies only to users with `edit_posts`.
+- Activity log: sign-ins/sign-outs only for users with `edit_posts`; refused-request rows capped at 200; when full, info rows go before warnings and criticals. The idle timeout and the sign-in length (`session_days`) also apply only to users with `edit_posts`.
 - `Schedule::sync()` reads the recurring event only (`Schedule::recurrence`); a run's one-off tick must not be mistaken for the schedule. A phase that dies three times is skipped.
 - The bundles need the `react-jsx-runtime` handle (WordPress 6.6+); `AppPage::jsx_runtime()` provides it on 6.0–6.5, and the entry files fall back to `render()` where `createRoot` is missing. Verified on a clean WordPress 6.0.
 

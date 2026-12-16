@@ -62,9 +62,12 @@ class Settings {
 			'password_expiry_days'  => 0,
 			'password_force'        => [],
 			'login_notify'          => false,
+			'country_notify'        => false,
+			'country_notify_roles'  => [ 'administrator' ],
 			// Users.
 			'idle_timeout'          => 0,
 			'max_sessions'          => 0,
+			'session_days'          => 0,
 			// Firewall.
 			'ip_rules'              => [],
 			'request_filter'        => 'off',
@@ -265,6 +268,7 @@ class Settings {
 			'twofa_trust_days'     => [ 0, 90 ],
 			'password_expiry_days' => [ 0, 365 ],
 			'max_sessions'         => [ 0, 20 ],
+			'session_days'         => [ 0, 30 ],
 			'rate_limit_max'       => [ 20, 600 ],
 		];
 
@@ -300,6 +304,7 @@ class Settings {
 				return $value ? $value : [ 'app' ];
 
 			case 'twofa_roles':
+			case 'country_notify_roles':
 				return array_values( array_intersect( array_keys( wp_roles()->roles ), array_map( 'sanitize_key', (array) $value ) ) );
 
 			case 'country_list':
