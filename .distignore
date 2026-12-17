@@ -2,6 +2,7 @@
 .ai/
 CLAUDE.md
 AGENTS.md
+docs/
 .sass-cache
 .DS_Store
 .phpintel
