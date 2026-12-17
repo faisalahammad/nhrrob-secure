@@ -32,4 +32,4 @@ Open with a real thank-you that names something the contributor did well.
 
 ## Step 5: After the merge
 
-`merged-to-dev.yml` labels the issue. Check that it now shows `merged-to-dev` and not `help wanted`. The release closes it (`release_plugin.md`, Step 5).
+`merged-to-dev.yml` labels the issue. Check that it now shows `merged-to-dev` and not `help wanted`. The release closes it (the shared `plugin-release` skill, Step 6).
