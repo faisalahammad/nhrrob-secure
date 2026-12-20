@@ -12,8 +12,8 @@ Planning docs (dev-only, never shipped): `.ai/PRD.md` (free scope, the 1.3.3 aud
 - **Secure first, then minimal.** The smallest change that fully does the job: no option, abstraction or helper it does not need. Of two equally safe ways, take the smaller one.
 - **Tests only where a bug would be a blocker:** sign-in and two-factor, lockouts, address rules, crypto and secrets, parsing (request filter, passkeys), capability and REST gates, file actions. No tests for wording, layout or low-risk UI, or for a case an existing test already pins.
 - **Say what you left out and why** in the pull request.
-- **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request. How a pull request is reviewed, step by step: `.ai/skills/review_pr.md`.
-- **Issues close at release, not at the merge.** On the merge into `dev`, the issue stays open and gets the `merged-to-dev` label in place of `help wanted` and `needs-triage`, on its own (`.github/workflows/merged-to-dev.yml`, from the PR's "Closes #N"), plus an "After release" checklist when something can only be checked on a live site (a real sign-in behind Cloudflare, a WP-CLI run). The release closes it (`.ai/skills/release_plugin.md`, Step 5).
+- **Reviews open with a real thank-you**, naming something specific the contributor did well, before any change request. How a pull request is reviewed: the shared `review-pr` skill, with this repo's branch, blockers and commands under "Reviews" below.
+- **Issues close at release, not at the merge.** On the merge into `dev`, the issue stays open and gets the `merged-to-dev` label in place of `help wanted` and `needs-triage`, on its own (`.github/workflows/merged-to-dev.yml`, from the PR's "Closes #N"), plus an "After release" checklist when something can only be checked on a live site (a real sign-in behind Cloudflare, a WP-CLI run). The release closes it (the shared `plugin-release` skill, Step 6).
 
 ## Rules that are specific to this plugin
 
@@ -142,7 +142,9 @@ wp eval-file .github/ci/smoke.php   # inside a WordPress install: every GET rout
 
 `typescript` is pinned to `~6.0` in `package.json` only because the lint plugin does not load with 7.x.
 
-## Release gate (run all before a release; see `.ai/skills/release_plugin.md`)
+## Release gate (run all before a release)
+
+Releases follow the shared `plugin-release` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`), turned on in `.claude/settings.json`. This plugin adds the items below to its gate. Bump `DB_VERSION` only when a stored shape changed, with the migration in `Core\Upgrade`.
 
 PHPCS · lint · PHPUnit · build · production copy (`rsync --exclude-from=.distignore`, `composer install --no-dev`) · Plugin Check on that copy · Semgrep `p/php` · PHPStan (`.github/security/phpstan.neon`) · endpoint probe (REST routes and abilities) with `--self-service /2fa`, run from inside the installed copy and regression-tested against a deliberately broken gate · PHP 7.4–8.6 syntax check, unit tests and smoke test (the **PHP Compatibility** workflow, `php.yml`, green on the PR) · upgrade from the released version on a throwaway site with a visitor making the first request · lockout drills (wrong slug, lost 2FA, own address blocked → safe mode) · multisite activate/deactivate/uninstall · zip size · doc sync (readme Key Features, this file, PRD, DESIGN) · screenshots.
 
@@ -151,3 +153,13 @@ Throwaway sites used for this: `~/Sites/otm-shots` (single site, PHP 8.0; demo d
 ## No upsell, anywhere
 
 This repo is public. Never add an upsell or a mention of another edition (code, UI, readme, `.ai/`, issues, pull requests), and keep plans and prices out of it (PRD §1.4).
+
+## Reviews
+
+A pull request is reviewed with the shared `review-pr` skill from the `nhrrob` Claude Code marketplace (`nhrrob/.github`, turned on in `.claude/settings.json`). Robin merges. What this repo adds:
+
+- **Branch:** pull requests go into `dev`. Merging into `dev` leaves the issue open until the release.
+- **Blockers:** sign-in, two-factor, sessions, lockouts, address rules, secrets, REST gates, file actions, and anything that could lock the owner out or slow every request.
+- **Commands:** `npm run lint`, `composer run phpcs` and `composer run test:unit`.
+- **A "no"** is recorded under "Decided" in `.ai/PRD.md`.
+- The pull request follows `.github/pull_request_template.md`.
